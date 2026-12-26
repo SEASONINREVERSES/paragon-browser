@@ -1,4 +1,44 @@
-# Paragon Browser — Paragon OS Win64 Compatibility Gap Report (Phase 2 Baseline)
+# Paragon Browser — Paragon OS Win64 Compatibility Gap Report (Phase 2 Complete)
+
+- **Post-Bucket-A Browser Commit:** `9dffb44465174486f4ab817fa14867ee7b376c9c` (`paragon-main`)
+- **Paragon UXP Submodule:** `6ed82d1e8a6279c2c4a4b0c57eb000f99c35e641` (`paragon-main`, zero new engine diff)
+- **Verified Trimmed Artifact:** Win64 CI Run `#51670374454` (`paragon-browser-win64-portable`, 12/12 steps green, 93,426,729 bytes)
+  - `paragon-browser-win64-portable.zip` (46 MiB) SHA-256: `903a9a13c0115abead917b660e371470708947c6f2283b501c69e5dd105b51b8`
+  - `paragon-browser-win64-portable.tar.gz` (45 MiB) SHA-256: `a6c4eab864825c84d71e61ac687091079db551938589c450842084e19e89f92a`
+- **Paragon OS Reference:** `SEASONINREVERSES/paragon-os` `v0.5.3` (`1d9d5b7`, M65–M68 complete)
+- **Machine-Readable Reports:** `docs/paragon_os_compat_gap_post_bucket_a.json` (trimmed) & `docs/paragon_os_compat_gap_baseline.json` (baseline)
+
+## 0. Phase 2 Bucket A Trimming Delta (Baseline Run `#51550380100` vs. Trimmed Run `#51670374454`)
+
+| Metric | Baseline (`10dc4a4f61`) | Post-Bucket-A (`9dffb44465`) | Delta |
+| :--- | ---: | ---: | ---: |
+| AMD64 PE32+ binaries | 21 (+1 32-bit PE32) | 16 (0 32-bit PE32) | -5 PE32+, -1 PE32 |
+| Portable archive (`.tar.gz` / `.zip`) | 48 MiB / 49 MiB | 45 MiB / 46 MiB | -3 MiB compressed (-7.7 MB artifact) |
+| Total checked PE import references | 5,956 | 5,376 | -580 |
+| MSVC 14 / UCRT redistributable symbols (15 DLLs) | 408 | 398 | -10 |
+| OS/Win32 DLLs with gaps | 26 | 23 | -3 (`COMCTL32`, `D3D9`, `RPCRT4` eliminated) |
+| Truly missing OS/Win32 named symbols | 408 | 370 | -38 |
+| Missing OS/Win32 ordinal imports | 35 | 35 | 0 (30 `WSOCK32`, 3 `OLEAUT32`, 1 `SHELL32`, 1 `UXTHEME`) |
+
+**Per-DLL reductions achieved purely on the browser side (zero `paragon-uxp` engine diff):**
+- `KERNEL32.DLL`: 109 → **92** (-17)
+- `USER32.DLL`: 75 → **67** (-8)
+- `ADVAPI32.DLL`: 35 → **30** (-5)
+- `D3D9.DLL`: 5 → **0** (-5, eliminated)
+- `COMCTL32.DLL`: 1 → **0** (-1, eliminated)
+- `RPCRT4.DLL`: 1 → **0** (-1, eliminated)
+- `SHLWAPI.DLL`: 6 → **5** (-1)
+
+**Binaries eliminated from portable package:** `uninstall/helper.exe` (32-bit PE32), `d3dcompiler_47.dll`, `libEGL.dll`, `libGLESv2.dll`, `plugin-container.exe`, `plugin-hang-ui.exe`. All 16 remaining PE32+ binaries pass `apex_deps.py` directly on the unpacked directory with zero exclusions and carry valid `.pdata` unwind tables and base relocations.
+
+### Final Bucket B Handoff Summary for Paragon OS (`v0.5.4+` Browser Enablement)
+- **Existing Paragon OS Contract DLLs (8 DLLs, 265 named symbols + 1 ordinal):** `KERNEL32.DLL` (92), `USER32.DLL` (67), `GDI32.DLL` (52), `ADVAPI32.DLL` (30), `SHELL32.DLL` (13 + ord 190), `IPHLPAPI.DLL` (5), `CRYPT32.DLL` (3), `WS2_32.DLL` (3).
+- **New Win32 Subsystem DLLs (15 DLLs, 105 named symbols + 34 ordinals):** `OLE32.DLL` (22), `WINMM.DLL` (19), `IMM32.DLL` (17), `UXTHEME.DLL` (12 + ord 47), `DWMAPI.DLL` (10), `SHLWAPI.DLL` (5), `SETUPAPI.DLL` (5), `USP10.DLL` (5), `VERSION.DLL` (3), `USERENV.DLL` (2), `WINTRUST.DLL` (2), `WTSAPI32.DLL` (2), `MSIMG32.DLL` (1), `OLEAUT32.DLL` (3 ordinals), `WSOCK32.DLL` (30 ordinals — thin forwarder to existing `WS2_32.DLL`).
+- **MSVC 14 / UCRT Runtime (15 DLLs, 398 symbols):** Resolved either by bundling app-local redistributable DLLs (using Paragon OS M66 `.local` app-local DLL probing) or by providing thin `api-ms-win-crt-*` → `MSVCRT.DLL` forwarders in Paragon OS.
+
+---
+
+## Baseline Audit Details (Run `#51550380100`)
 
 - **Paragon Browser Commit:** `10dc4a4f61f8fb82052a702309510533698614df` (`paragon-main`)
 - **Paragon UXP Submodule:** `6ed82d1e8a6279c2c4a4b0c57eb000f99c35e641` (`paragon-main`)
