@@ -1,0 +1,154 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #0a0c12;
+  color: #e6eefc;
+  font-family: "Segoe UI", Tahoma, Verdana, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.shell {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 40px 24px 32px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.logo {
+  display: block;
+  margin: 0 auto 12px;
+  width: 112px;
+  height: 112px;
+}
+
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #f4f7ff;
+}
+
+.hero h1 span {
+  color: #5ec2ff;
+}
+
+.subtitle {
+  margin: 0 0 14px;
+  color: #9aa9c4;
+  font-size: 13px;
+}
+
+.accent-bar {
+  width: 220px;
+  height: 3px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, #38bdf8 0%, #e83e8c 35%, #8b5cf6 68%, #4ade80 100%);
+}
+
+.search-box {
+  margin: 0 auto 28px;
+  max-width: 600px;
+}
+
+.search-box form {
+  display: flex;
+  gap: 8px;
+}
+
+.search-box input[type="text"] {
+  flex: 1;
+  padding: 10px 14px;
+  background-color: #131824;
+  color: #f4f7ff;
+  border: 1px solid #2b354b;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.search-box input[type="text"]:focus {
+  outline: none;
+  border-color: #5ec2ff;
+}
+
+.search-box button {
+  padding: 10px 18px;
+  background-color: #1f6feb;
+  color: #ffffff;
+  border: 1px solid #388bfd;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-box button:hover {
+  background-color: #2f81f7;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.card {
+  flex: 1 1 300px;
+  background-color: #111622;
+  border: 1px solid #222b3e;
+  border-radius: 6px;
+  padding: 16px 20px;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #93c5fd;
+  border-bottom: 1px solid #1e2638;
+  padding-bottom: 6px;
+}
+
+.card ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card li {
+  margin: 6px 0;
+}
+
+.card a {
+  color: #dbeafe;
+  text-decoration: none;
+}
+
+.card a:hover {
+  color: #5ec2ff;
+  text-decoration: underline;
+}
+
+.footer {
+  text-align: center;
+  color: #6b7a96;
+  font-size: 12px;
+  border-top: 1px solid #1a2233;
+  padding-top: 14px;
+}

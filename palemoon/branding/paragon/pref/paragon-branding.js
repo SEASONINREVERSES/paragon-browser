@@ -5,9 +5,9 @@
 pref("app.vendorURL", "https://github.com/SEASONINREVERSES/paragon-browser");
 pref("app.releaseNotesURL", "https://github.com/SEASONINREVERSES/paragon-browser/releases");
 pref("app.support.baseURL", "https://github.com/SEASONINREVERSES/paragon-browser");
-pref("startup.homepage_welcome_url", "about:home");
-pref("startup.homepage_override_url", "about:home");
-pref("browser.newtab.url", "about:blank");
+pref("startup.homepage_welcome_url", "chrome://branding/content/startpage.html");
+pref("startup.homepage_override_url", "chrome://branding/content/startpage.html");
+pref("browser.newtab.url", "chrome://branding/content/startpage.html");
 pref("browser.identity.ssl_domain_display", 1);
 
 /* Disable all upstream auto-update, blocklist, add-on discovery, sync, and telemetry endpoints */
@@ -55,3 +55,12 @@ pref("devtools.selfxss.count", 5);
 
 // Disable Windows Media Foundation at runtime for Paragon OS (WMF DLLs not present)
 pref("media.wmf.enabled", false);
+
+/* Phase 3: Paragon OS offline-first, bounded-cache, and clean first-run defaults */
+pref("browser.shell.checkDefaultBrowser", false);
+pref("browser.rights.3.shown", true);
+pref("browser.tabs.warnOnClose", false);
+pref("network.prefetch-next", false);
+pref("network.dns.disablePrefetch", true);
+pref("browser.cache.disk.capacity", 65536);
+pref("media.hardware-video-decoding.enabled", false);

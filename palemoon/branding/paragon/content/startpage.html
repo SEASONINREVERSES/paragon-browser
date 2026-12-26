@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Paragon Browser</title>
+  <link rel="icon" type="image/png" href="chrome://branding/content/icon32.png" />
+  <link rel="stylesheet" type="text/css" href="chrome://branding/content/startpage.css" />
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <img class="logo" src="chrome://branding/content/about-logo.png" alt="Paragon Browser Logo" width="128" height="128" />
+      <h1>PARAGON <span>BROWSER</span></h1>
+      <p class="subtitle">Unbranded MPL-2.0 UXP / Goanna Browser for Paragon OS</p>
+      <div class="accent-bar" aria-hidden="true"></div>
+    </header>
+
+    <section class="search-box" aria-label="Web Search">
+      <form action="https://duckduckgo.com/" method="get">
+        <input type="text" name="q" placeholder="Search the web with DuckDuckGo..." autocomplete="off" autofocus="autofocus" />
+        <button type="submit">Search</button>
+      </form>
+    </section>
+
+    <section class="grid" aria-label="Quick Links">
+      <div class="card">
+        <h2>Diagnostics &amp; Internals</h2>
+        <ul>
+          <li><a href="about:support">Troubleshooting Information (about:support)</a></li>
+          <li><a href="about:memory">Memory Usage (about:memory)</a></li>
+          <li><a href="about:config">Advanced Preferences (about:config)</a></li>
+          <li><a href="about:license">MPL-2.0 License &amp; Credits (about:license)</a></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Connectivity Smoke Tests</h2>
+        <ul>
+          <li><a href="http://example.com/">HTTP Smoke Test (example.com)</a></li>
+          <li><a href="https://example.com/">TLS / HTTPS Smoke Test (example.com)</a></li>
+          <li><a href="https://github.com/SEASONINREVERSES/paragon-browser">Paragon Browser Repository</a></li>
+          <li><a href="https://github.com/SEASONINREVERSES/paragon-os">Paragon OS Repository</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Paragon OS &bull; Win64 PE32+ Software GDI Pipeline &bull; Zero Telemetry &bull; MPL-2.0</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -5,8 +5,12 @@
 #aboutPMDialogContainer {
   background-image: url("chrome://branding/content/about-background.png");
   background-repeat: no-repeat;
-  background-color: #121826;
-  color: #e6f1ff;
+  background-color: #0a0c12;
+  color: #e6eefc;
+}
+
+#aboutPMDialogContainer .text-link {
+  color: #5ec2ff;
 }
 
 #aboutVersionBox {
