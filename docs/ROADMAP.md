@@ -1,65 +1,50 @@
 # Paragon Browser → Paragon OS Integration Roadmap (Phase 0 to Live QEMU Testing)
 
-This roadmap defines the phased engineering path for **Paragon Browser** (`SEASONINREVERSES/paragon-browser` + `SEASONINREVERSES/paragon-uxp`) from initial unbranded UXP bootstrap to digest-pinned integration and live QEMU qualification inside **Paragon OS** (`SEASONINREVERSES/paragon-os`).
+- **Frontend Repository:** `https://github.com/SEASONINREVERSES/paragon-browser` (branch `paragon-main`)
+- **Platform Submodule:** `https://github.com/SEASONINREVERSES/paragon-uxp` (branch `paragon-main`)
+- **Target OS Repository:** `https://github.com/SEASONINREVERSES/paragon-os` (`v0.5.3` published at `1d9d5b7`, M65–M68 complete)
+- **License:** Mozilla Public License 2.0 (`COPYING.MPL-2.0`) — zero Chromium/Blink, zero vendoring into `paragon-os`
 
-> **Governance:** The Paragon OS Dev Team holds architectural oversight and override authority over ABI, memory, graphics, storage, and subsystem integration choices. Never push directly to `SEASONINREVERSES/paragon-os`; deliver versioned Win64 release tarballs + SHA-256 manifests for review.
+## Phase Status Overview
 
----
+| Phase | Scope | Status | Evidence / Deliverable |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | Fork, MPL-2.0 Provenance, De-Brand, Rebrand to Paragon Browser + Official Logo | **DONE** | `COPYING.MPL-2.0`, `UPSTREAM_PROVENANCE.md`, `palemoon/branding/paragon/`, `8e12e4a748` |
+| **Phase 1** | Minimal Win64 `.mozconfig`, Automated Windows x64 CI Build & Smoke Launch | **DONE** | `mozconfigs/paragon-win64.mozconfig`, `.github/workflows/build-win64.yml`, Run `#51550380100` (12/12 green) |
+| **Phase 2** | PE32+ Import-Gap Audit (`apex_deps.py`) & Bucket A Browser-Side Trimming | **DONE** | Run `#51670374454` (12/12 green, 16 PE32+ binaries, -580 refs, -3 OS DLLs, -38 OS symbols), `docs/PARAGON_OS_COMPAT_GAP.md`, `docs/paragon_os_compat_gap_post_bucket_a.json` |
+| **Phase 3** | Modular Paragon Browser Customizations (Offline Start Page, About Polish, Runtime Defaults) | **CI VERIFYING** | `ea8d299ad7`, `chrome://branding/content/startpage.html`, Run `#52019194213` (in progress) |
+| **Phase 4** | Tagged Reproducible Win64 Release (`v0.1.0-alpha`), `SHA256SUMS.txt` & `paragon-os` Manifest Handoff | **NEXT** | Tagged release on `paragon-uxp` + `paragon-browser`, `third_party/UPSTREAM_MANIFEST.json` entry |
+| **Phase 5** | Live 4-Gate QEMU Qualification in Paragon OS | **GATED ON OS BUCKET B** | `docs/PHASE5_QEMU_TEST_PLAN.md` |
 
-## Completed Baseline
+## Completed Browser-Side Phases
 
-### Phase 0: Repository Bootstrap, De-Branding & Provenance (`DONE`)
-- Mirrored `SEASONINREVERSES/paragon-uxp` (`0ac0ef1da7`, `paragon-main`) and `SEASONINREVERSES/paragon-browser` (`92faded157`, `paragon-main`) directly from `repo.palemoon.org` with `upstream` remotes preserved.
-- Verified `platform/` submodule points to `SEASONINREVERSES/paragon-uxp` at upstream commit `789efe17ec2200b26c3034355a7a475e359bca15`.
-- Added verbatim 373-line SPDX `COPYING.MPL-2.0` and `UPSTREAM_PROVENANCE.md` to both repositories.
-- Created `palemoon/branding/paragon/` with original placeholder graphics, fresh `MOZ_APP_ID` (`{a9e705b2-4c1f-4e8a-9b3d-2f6e1c8a5d04}`), `MOZ_APP_NAME=paragonbrowser`, software/GDI default prefs, and zero Moonchild/Pale Moon trademarks or active `palemoon.org` endpoints.
+### Phase 0: Repository Bootstrap, Provenance & Paragon Rebrand (`DONE`)
+- Mirrored upstream Pale Moon (`26ca83e5b8`) and UXP (`789efe17ec`), preserving upstream remotes and full verbatim `COPYING.MPL-2.0`.
+- Rebranded both repos to `SEASONINREVERSES/paragon-browser` and `SEASONINREVERSES/paragon-uxp` (`paragon-main`), eliminated Moonchild / Pale Moon trademarks and network endpoints, and integrated the official Paragon `P` logo across all 22 PNG/ICO/BMP branding assets + `README.md` + 1280×640 Social Preview.
 
----
+### Phase 1: Minimal Win64 `.mozconfig` & Automated Windows x64 Reference Build (`DONE`)
+- Built automated GitHub Actions Win64 MSVC + MozillaBuild CI pipeline (`.github/workflows/build-win64.yml`) with minimal Win32 build fixes in `paragon-uxp` (`gyp_reader.py` case-insensitive `topobjdir` + `libxul.mk` non-forking `tr`/`sed`).
+- Achieved first 12/12 green Win64 build, package, smoke launch, and portable artifact upload in Run `#51550380100`.
 
-## Browser-Side Track (Parallel With `apex-os` `v0.5.2` `M61`–`M65`)
+### Phase 2: Automated Import-Gap Audit & Bucket A Trimming (`DONE`)
+- Audited the baseline portable package against `paragon-os` `v0.5.3` (`1d9d5b7`) using `paragon-os/tools/apex_deps.py` reconciled across all 11 `base/subsys/contracts/*.exports.json` files.
+- Applied Bucket A trimming (`--disable-npapi`, `--disable-webspeech`, runtime `media.wmf.enabled=false`, and portable stripping of 32-bit `uninstall/helper.exe` + unused ANGLE/D3D9 DLLs) with zero new engine diff in `paragon-uxp`.
+- Verified in green Run `#51670374454`: 16 pure AMD64 PE32+ binaries (0 32-bit PE32), -580 import refs, 3 OS DLLs eliminated (`COMCTL32`, `D3D9`, `RPCRT4`), -38 missing OS/Win32 named symbols (408 → 370), and -7.7 MB artifact footprint.
 
-### Phase 1: Minimal Win64 `.mozconfig` & Automated Windows x64 Reference Build (`IN PROGRESS`)
-- Author `mozconfigs/paragon-win64.mozconfig` targeting Win64 MSVC (`x86_64-pc-mingw32`) + Python 3 with `--with-branding=palemoon/branding/paragon` and stripped Win32 subsystems (`--disable-updater`, `--disable-crashreporter`, `--disable-maintenance-service`, `--disable-parental-controls`, `--disable-gamepad`, `--disable-webrtc`, `--disable-accessibility`, `--disable-directshow`).
-- Add `.github/workflows/build-win64.yml` on `windows-2022` to compile, package, smoke-test on Windows x64, and publish a portable Win64 artifact + `SHA256SUMS.txt`.
-- **Exit Gate:** Green `build-win64.yml` run on `paragon-main` with verified `paragonbrowser.exe` launch on Windows x64.
-
-### Phase 2: Automated Import-Gap Audit Against `apex-os` & Bucket A Trimming
-- Run `apex-os/tools/apex_deps.py` against every compiled Win64 `.exe` and `.dll` (`paragonbrowser.exe`, `xul.dll`, `mozglue.dll`, `nss3.dll`, `freebl3.dll`, `softokn3.dll`, etc.) compared to Paragon OS's live 11 native PE64 DLLs + Wine `10.0` (`SHLWAPI.DLL`, `VERSION.DLL`) + 15 MIT Tier 2 DLLs.
-- Publish `docs/APEX_OS_COMPAT_GAP.md` categorizing every unresolved DLL/export into:
-  - **Bucket A (Browser-Side Trimming):** Optional Windows features removable via `.mozconfig` or thin build guards (D3D/DXGI/Direct2D, WMF, taskbar jump lists, WinInet, etc.). Drive Bucket A to zero first and re-run `apex_deps.py`.
-  - **Bucket B (Required `apex-os` Subsystems):** Core Win32/NT exports genuinely required by UXP (`CreateFileMapping`/`MapViewOfFile`, dynamic heap, `ole32`/`oleaut32`, `usp10`, `imm32`, `winmm`, `ws2_32` additions, etc.) ranked by load-time criticality and frequency for post-`v0.5.2` scheduling.
-- **Exit Gate:** Bucket A zeroed; `docs/APEX_OS_COMPAT_GAP.md` handed off to the Paragon OS Dev Team.
-
-### Phase 3: Modular Apex Customizations ("Wrinkles") & Low-Footprint Tuning
-- Lock pure software GDI/Cairo rendering and low-RAM cache/GC bounds in `palemoon/branding/paragon/pref/paragon-branding.js`.
-- Integrate final Ape X icons/logo assets (when provided), lightweight local `about:home` start page (zero external requests on startup), and clean Apex UI theme/chrome.
-- Add optional `OutputDebugStringA` (`[ODS]`) startup/teardown diagnostic hooks aligned with Paragon OS WO 6 zero-leak teardown.
-- Keep `paragon-uxp` engine diffs minimal, documented, and cleanly rebaseable onto `upstream`.
-- **Exit Gate:** Software-only GDI Windows x64 smoke pass with zero external startup traffic and verified minimized Bucket B import list.
-
----
+### Phase 3: Modular Paragon Customizations & Low-Footprint Tuning (`CI VERIFYING`)
+- Added self-contained offline-first `chrome://branding/content/startpage.html` + `startpage.css` (Paragon logo, zero-JS DuckDuckGo search, `about:*` diagnostic links, HTTP/HTTPS smoke-test links), polished `aboutDialog.css`, and added Paragon OS first-run/bounded-cache prefs (`64 MiB` disk cache, no default-browser/rights dialogs, no speculative prefetch) in `palemoon/branding/paragon/` (`ea8d299ad7`, Run `#52019194213`).
 
 ## Parallel OS-Side Dependency Gate (Owned by Paragon OS Dev Team)
-
-Do **not** attempt to force-boot UXP inside QEMU on `v0.5.1.1` or `v0.5.2`. Live Paragon OS testing unlocks after:
-1. **`v0.5.2` Storage, Volume Management & UEFI Overhaul (`M61`–`M65`)** completes.
-2. **Post-`v0.5.2` Runtime Scaling & Bucket B Wave** lands:
-   - Dynamic `VirtualAlloc`-backed `MSVCRT.DLL` heap and lifted `POOL64_SIZE` (above current `2 MiB` ceiling).
-   - Scaled Shadow SSDT64 GDI pools (above current `32` DCs / `16` DIBs / `16` HRGNs).
-   - Closure of all ranked Bucket B load-time Win32/NT imports (`tools/apex_deps.py` = 0 unresolved load-time imports).
-
----
+- `paragon-os` `v0.5.3` (M65–M68) already delivers VAD, demand-zero `VirtualAlloc`, guard-page stacks, dynamic heaps, Section objects, `.local` app-local DLL probing, per-thread win32k input queues, GDI batching, and Lucovsky SEH `.pdata` unwind.
+- Remaining Bucket B imports for `v0.5.4+` browser enablement are itemized in `docs/PARAGON_OS_COMPAT_GAP.md` and `docs/paragon_os_compat_gap_post_bucket_a.json`:
+  - **8 existing Paragon OS contract DLLs** (265 symbols + 1 ordinal)
+  - **15 new OS/Win32 DLLs** (105 symbols + 34 ordinals, including `WSOCK32.DLL` thin forwarder to `WS2_32.DLL`)
+  - **15 MSVC 14 / UCRT redistributable DLLs** (398 symbols — app-local `.local` bundle or OS UCRT forwarders)
 
 ## Convergence & Qualification
 
-### Phase 4: Reproducible Release Packaging & `apex-os` Manifest Handoff
-- Cut matching annotated tags on both `SEASONINREVERSES/paragon-uxp` and `SEASONINREVERSES/paragon-browser` (strict MPL-2.0 corresponding-source parity).
-- Publish portable Win64 tarball + `SHA256SUMS.txt` on `SEASONINREVERSES/paragon-browser` Releases.
-- Prepare a ready-to-review entry for `apex-os/third_party/UPSTREAM_MANIFEST.json` (URL + SHA-256 + MPL-2.0 source tags).
+### Phase 4: Reproducible Release Packaging & `paragon-os` Manifest Handoff (`NEXT`)
+- Once Run `#52019194213` finishes green, tag `v0.1.0-alpha` on `paragon-uxp` and `paragon-browser`, publish the GitHub Release (`paragon-browser-win64-portable.tar.gz`, `.zip`, `SHA256SUMS.txt`), and commit the schema-compliant `paragon-os/third_party/UPSTREAM_MANIFEST.json` entry.
 
-### Phase 5: Live Testing in Paragon OS (QEMU 4-Gate Qualification)
-Staged into `\APEX\BROWSER\UXP\` via `apex-os/tools/m57_browser/stage_uxp_browser.py` and verified on BGA and `virtio-gpu` 2D (`1024x768` / `1280x720`) + SLIRP RTL8139:
-1. **Gate 1 — PE64 Load & Link (`[DBG_LOAD]`):** `APEXBROWSER.EXE` + `XUL.DLL` + companion DLLs load, relocate, initialize TLS, and enter `WinMain` with zero fatal `[STUB_HIT]` or `.pdata` faults.
-2. **Gate 2 — Software GDI Paint & Input:** Main window paints over `win32k.sys`, renders local `about:home` and `file://` HTML/CSS, and handles PS/2 + USB xHCI input and Win32 Clipboard.
-3. **Gate 3 — Live SLIRP Network & Persistence:** Fetches live HTTP/1.1 & HTTPS via `WS2_32.DLL`/`IPHLPAPI.DLL` + `BCRYPT.DLL`/`CRYPT32.DLL`/NSS, persists cache/profile to writable VFAT LFN / `ext2`, and passes `fsck.fat -n` / `e2fsck -fn`.
-4. **Gate 4 — Clean Teardown (WO 6):** Clean exit to `APEXSHELL.EXE` with zero leaked pool, PFN frames, or GDI/sync handles.
+### Phase 5: Live Testing in Paragon OS — QEMU 4-Gate Qualification (`GATED ON OS BUCKET B`)
+- Execute the 4-gate live QEMU test plan documented in `docs/PHASE5_QEMU_TEST_PLAN.md` once `apex_deps.py` reports `closure_complete: true` against `paragon-os`.
