@@ -12,8 +12,8 @@
 | **Phase 0** | Fork, MPL-2.0 Provenance, De-Brand, Rebrand to Paragon Browser + Official Logo | **DONE** | `COPYING.MPL-2.0`, `UPSTREAM_PROVENANCE.md`, `palemoon/branding/paragon/`, `8e12e4a748` |
 | **Phase 1** | Minimal Win64 `.mozconfig`, Automated Windows x64 CI Build & Smoke Launch | **DONE** | `mozconfigs/paragon-win64.mozconfig`, `.github/workflows/build-win64.yml`, Run `#51550380100` (12/12 green) |
 | **Phase 2** | PE32+ Import-Gap Audit (`apex_deps.py`) & Bucket A Browser-Side Trimming | **DONE** | Run `#51670374454` (12/12 green, 16 PE32+ binaries, -580 refs, -3 OS DLLs, -38 OS symbols), `docs/PARAGON_OS_COMPAT_GAP.md`, `docs/paragon_os_compat_gap_post_bucket_a.json` |
-| **Phase 3** | Modular Paragon Browser Customizations (Offline Start Page, About Polish, Runtime Defaults) | **CI VERIFYING** | `ea8d299ad7`, `chrome://branding/content/startpage.html`, Run `#52019194213` (in progress) |
-| **Phase 4** | Tagged Reproducible Win64 Release (`v0.1.0-alpha`), `SHA256SUMS.txt` & `paragon-os` Manifest Handoff | **NEXT** | Tagged release on `paragon-uxp` + `paragon-browser`, `third_party/UPSTREAM_MANIFEST.json` entry |
+| **Phase 3** | Modular Paragon Browser Customizations (Offline Start Page, About Polish, Runtime Defaults) | **DONE** | `ea8d299ad7`, `chrome://branding/content/startpage.html`, Run `#52019194213` (12/12 green) |
+| **Phase 4** | Tagged Reproducible Win64 Release (`v0.1.0-alpha`), `SHA256SUMS.txt` & `paragon-os` Manifest Handoff | **DONE** | Tagged `v0.1.0-alpha` on `paragon-uxp` + `paragon-browser`, GitHub Release + `SHA256SUMS.txt`, `docs/UPSTREAM_MANIFEST_ENTRY.json` |
 | **Phase 5** | Live 4-Gate QEMU Qualification in Paragon OS | **GATED ON OS BUCKET B** | `docs/PHASE5_QEMU_TEST_PLAN.md` |
 
 ## Completed Browser-Side Phases
@@ -31,7 +31,7 @@
 - Applied Bucket A trimming (`--disable-npapi`, `--disable-webspeech`, runtime `media.wmf.enabled=false`, and portable stripping of 32-bit `uninstall/helper.exe` + unused ANGLE/D3D9 DLLs) with zero new engine diff in `paragon-uxp`.
 - Verified in green Run `#51670374454`: 16 pure AMD64 PE32+ binaries (0 32-bit PE32), -580 import refs, 3 OS DLLs eliminated (`COMCTL32`, `D3D9`, `RPCRT4`), -38 missing OS/Win32 named symbols (408 → 370), and -7.7 MB artifact footprint.
 
-### Phase 3: Modular Paragon Customizations & Low-Footprint Tuning (`CI VERIFYING`)
+### Phase 3: Modular Paragon Customizations & Low-Footprint Tuning (`DONE`)
 - Added self-contained offline-first `chrome://branding/content/startpage.html` + `startpage.css` (Paragon logo, zero-JS DuckDuckGo search, `about:*` diagnostic links, HTTP/HTTPS smoke-test links), polished `aboutDialog.css`, and added Paragon OS first-run/bounded-cache prefs (`64 MiB` disk cache, no default-browser/rights dialogs, no speculative prefetch) in `palemoon/branding/paragon/` (`ea8d299ad7`, Run `#52019194213`).
 
 ## Parallel OS-Side Dependency Gate (Owned by Paragon OS Dev Team)
@@ -43,7 +43,7 @@
 
 ## Convergence & Qualification
 
-### Phase 4: Reproducible Release Packaging & `paragon-os` Manifest Handoff (`NEXT`)
+### Phase 4: Reproducible Release Packaging & `paragon-os` Manifest Handoff (`DONE`)
 - Once Run `#52019194213` finishes green, tag `v0.1.0-alpha` on `paragon-uxp` and `paragon-browser`, publish the GitHub Release (`paragon-browser-win64-portable.tar.gz`, `.zip`, `SHA256SUMS.txt`), and commit the schema-compliant `paragon-os/third_party/UPSTREAM_MANIFEST.json` entry.
 
 ### Phase 5: Live Testing in Paragon OS — QEMU 4-Gate Qualification (`GATED ON OS BUCKET B`)
