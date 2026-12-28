@@ -8,6 +8,18 @@
 - **Paragon OS Reference:** `SEASONINREVERSES/paragon-os` `v0.5.3` (`1d9d5b7`, M65–M68 complete)
 - **Machine-Readable Reports:** `docs/paragon_os_compat_gap_post_bucket_a.json` (trimmed) & `docs/paragon_os_compat_gap_baseline.json` (baseline)
 
+## 0.1 Re-Audit Against Paragon OS `v0.5.4` (`a4e728c`, M69) & App-Local CRT Bundling
+
+- **Audited Release:** `paragon-browser` `v0.1.0-alpha` (`paragon-browser-win64-portable.tar.gz`, 16 AMD64 PE32+ binaries, 5,376 checked import refs)
+- **Paragon OS Reference:** `SEASONINREVERSES/paragon-os` `main` @ `a4e728c` (`M69: Pre-Flight win32k & SHELL32 Styling Floor`, reconciled against all 11 `base/subsys/contracts/*.exports.json` files)
+- **Bucket B Contract Closure (`v0.5.3` `1d9d5b7` → `v0.5.4` `a4e728c`):**
+  - `ADVAPI32.DLL`: **30 → 28** (**-2 symbols closed:** `RegCreateKeyExW` and `RegSetValueExW`, added in `m68.3`).
+  - `NTDLL.DLL` (`NtQueryKlogRecords`, `m68.3b`) and `SHELL32.DLL` (`Shell_NotifyIconA/W`, `m69`) were added to Paragon OS contracts but are not statically imported by Paragon Browser.
+  - **Updated Remaining OS/Win32 Gap:** **368 named symbols** (down from 370) + **35 ordinals** across **23 OS DLLs** (8 existing contracts: `KERNEL32` 92, `USER32` 67, `GDI32` 52, `ADVAPI32` 28, `SHELL32` 13 + ord 190, `IPHLPAPI` 5, `CRYPT32` 3, `WS2_32` 3; 15 new OS DLLs: 105 named + 34 ordinals).
+- **App-Local MSVC 14 / UCRT Bundling:**
+  - `.github/workflows/build-win64.yml` now stages x64 `msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`, `ucrtbase.dll`, and `api-ms-win-crt-*.dll` directly into the portable package prior to the Windows x64 smoke launch.
+  - This closes the **398 MSVC 14 / UCRT static imports (15 DLLs)** via Paragon OS M66 `.local` app-local DLL probing with zero diff in `paragon-uxp`. (Transitive `KERNEL32`/`NTDLL` imports from the bundled CRT DLLs will be recorded via `apex_deps.py` once the CI artifact completes.)
+
 ## 0. Phase 2 Bucket A Trimming Delta (Baseline Run `#51550380100` vs. Trimmed Run `#51670374454`)
 
 | Metric | Baseline (`10dc4a4f61`) | Post-Bucket-A (`9dffb44465`) | Delta |

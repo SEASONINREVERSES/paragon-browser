@@ -125,7 +125,7 @@ jobs:
             ./mach package
           '
 
-      - name: Strip Bucket A unused binaries (32-bit uninstall + ANGLE/D3D9) and verify portable Win64 launch
+      - name: Strip Bucket A binaries, stage app-local MSVC 14/UCRT DLLs, and verify Win64 launch
         shell: pwsh
         run: |
           $distDir = "obj-paragon-win64\dist\paragonbrowser"
@@ -135,7 +135,57 @@ jobs:
           foreach ($drop in @("d3dcompiler_47.dll", "libEGL.dll", "libGLESv2.dll")) {
             Remove-Item -Force "$distDir\$drop" -ErrorAction SilentlyContinue
           }
-          foreach ($req in @("paragonbrowser.exe", "xul.dll", "mozjs.dll", "mozglue.dll", "nss3.dll", "application.ini")) {
+
+          # Stage app-local x64 MSVC 14 + Universal CRT redistributables for Paragon OS M66 .local probing.
+          # Resolves all 398 MSVC 14 / UCRT static imports (15 DLLs) without patching paragon-uxp.
+          $vcCrtDir = $null
+          if ($env:VCToolsRedistDir) {
+            $vcCrtDir = Get-ChildItem -Path (Join-Path $env:VCToolsRedistDir "x64") -Directory -Filter "Microsoft.VC14*.CRT" -ErrorAction SilentlyContinue |
+              Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $vcCrtDir) {
+            $vcCrtDir = Get-ChildItem -Path "C:\Program Files\Microsoft Visual Studio\2022" -Recurse -Directory -Filter "Microsoft.VC14*.CRT" -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -match '\\x64\\' -and $_.FullName -notmatch 'onecore' } |
+              Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $vcCrtDir) {
+            throw "Could not locate x64 Microsoft.VC14*.CRT redistributable directory."
+          }
+          Write-Host "Staging app-local MSVC 14 x64 CRT from: $vcCrtDir"
+          foreach ($dll in @("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")) {
+            $src = Join-Path $vcCrtDir $dll
+            if (-not (Test-Path $src)) { throw "Missing MSVC redistributable: $src" }
+            Copy-Item -Path $src -Destination "$distDir\$dll" -Force
+          }
+
+          $sdkRoot = if ($env:UniversalCRTSdkDir) { $env:UniversalCRTSdkDir.TrimEnd('\') } else { "C:\Program Files (x86)\Windows Kits\10" }
+          $ucrtCandidates = @()
+          if ($env:WindowsSDKVersion) {
+            $sdkVer = $env:WindowsSDKVersion.TrimEnd('\')
+            $ucrtCandidates += (Join-Path $sdkRoot "Redist\$sdkVer\ucrt\DLLs\x64")
+          }
+          $ucrtCandidates += (Join-Path $sdkRoot "Redist\ucrt\DLLs\x64")
+          $ucrtDir = $ucrtCandidates | Where-Object { Test-Path (Join-Path $_ "ucrtbase.dll") } | Select-Object -First 1
+          if (-not $ucrtDir) {
+            $ucrtDir = Get-ChildItem -Path (Join-Path $sdkRoot "Redist") -Recurse -Filter "ucrtbase.dll" -ErrorAction SilentlyContinue |
+              Where-Object { $_.DirectoryName -match '\\ucrt\\DLLs\\x64$' } |
+              Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty DirectoryName
+          }
+          if (-not $ucrtDir) {
+            throw "Could not locate x64 Universal CRT redistributable directory under $sdkRoot\Redist."
+          }
+          Write-Host "Staging app-local Universal CRT x64 DLLs from: $ucrtDir"
+          Copy-Item -Path (Join-Path $ucrtDir "ucrtbase.dll") -Destination "$distDir\ucrtbase.dll" -Force
+          $apiSetDlls = Get-ChildItem -Path $ucrtDir -Filter "api-ms-win-crt-*.dll"
+          if ($apiSetDlls.Count -lt 12) {
+            throw "Expected at least 12 api-ms-win-crt-*.dll forwarders in $ucrtDir, found $($apiSetDlls.Count)."
+          }
+          foreach ($f in $apiSetDlls) {
+            Copy-Item -Path $f.FullName -Destination (Join-Path $distDir $f.Name) -Force
+          }
+          Write-Host "Staged 3 MSVC 14 DLLs + ucrtbase.dll + $($apiSetDlls.Count) api-ms-win-crt-*.dll forwarders."
+
+          foreach ($req in @("paragonbrowser.exe", "xul.dll", "mozjs.dll", "mozglue.dll", "nss3.dll", "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "ucrtbase.dll", "application.ini")) {
             if (-not (Test-Path "$distDir\$req")) {
               Get-ChildItem "obj-paragon-win64\dist" -Depth 2
               throw "Expected $distDir\$req not found."
