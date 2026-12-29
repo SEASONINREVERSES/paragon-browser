@@ -8,6 +8,24 @@
 - **Paragon OS Reference:** `SEASONINREVERSES/paragon-os` `v0.5.3` (`1d9d5b7`, M65–M68 complete)
 - **Machine-Readable Reports:** `docs/paragon_os_compat_gap_post_bucket_a.json` (trimmed) & `docs/paragon_os_compat_gap_baseline.json` (baseline)
 
+## 0.2 Verified Post-CRT Audit (CI Run `#52411134189` vs. Paragon OS `v0.5.4` `6b11408`, M71)
+
+- **Audited Artifact:** Win64 CI [Run `#52411134189`](https://github.com/SEASONINREVERSES/paragon-browser/actions/runs/52411134189) (12/12 green, built from `c2a728b74161a61f78b4f20eed291fa7041a6a78`)
+  - `paragon-browser-win64-portable.tar.gz` (`47,196,448` bytes, +1.0 MB vs `v0.1.0-alpha`) SHA-256: `f3526f002a1189c784ee61bbdc5de90a4cfbc727c4f85f9706258c27271b7b9c`
+  - `paragon-browser-win64-portable.zip` (`48,549,509` bytes, +1.1 MB vs `v0.1.0-alpha`) SHA-256: `c476332da8cf9ba5aec9da8e30ac351bb0334f95d8e4119adc05783d4c24f2a6`
+- **Paragon OS Reference:** `SEASONINREVERSES/paragon-os` `main` @ `6b11408` (`M71`, reconciled against all 11 `base/subsys/contracts/*.exports.json` files — unchanged from `a4e728c` M69)
+- **Machine-Readable Report:** `docs/paragon_os_compat_gap_post_crt.json`
+- **Key Verified Findings:**
+  - **35 AMD64 PE32+ binaries audited** (16 browser PEs + `msvcp140.dll`, `vcruntime140.dll`, `vcruntime140_1.dll`, `ucrtbase.dll` + 15 `api-ms-win-crt-*.dll` forwarders; 5,805 checked import refs). All 20 code-bearing PEs carry valid `.pdata` and `.reloc` tables (only the 15 pure export-forwarder `api-ms-win-crt-*.dll` stubs omit code/`.pdata`/`.reloc`).
+  - **MSVC 14 / UCRT missing symbols: `398 → 0` (0 missing CRT DLLs).** All 15 imported CRT/UCRT DLLs resolve 100% app-locally.
+  - **Transitive `KERNEL32.DLL` imports from `msvcp140.dll` / `vcruntime140*.dll`:** **+25 symbols** (`92 → 117`), bringing direct non-API-set OS/Win32 missing named symbols to **393** (+ 35 ordinals across 23 OS DLLs):
+    - `CloseThreadpoolTimer`, `CloseThreadpoolWait`, `CloseThreadpoolWork`, `CreateEventExW`, `CreateSemaphoreExW`, `CreateSymbolicLinkW`, `CreateThreadpoolTimer`, `CreateThreadpoolWait`, `CreateThreadpoolWork`, `FlushProcessWriteBuffers`, `FreeLibraryWhenCallbackReturns`, `GetCurrentProcessorNumber`, `GetExitCodeThread`, `GetStringTypeW`, `InitOnceExecuteOnce`, `InitializeCriticalSectionEx`, `LCMapStringEx`, `RtlCaptureStackBackTrace`, `RtlPcToFileHeader`, `RtlUnwind`, `SetFileInformationByHandle`, `SetThreadpoolTimer`, `SetThreadpoolWait`, `SubmitThreadpoolWork`, `WaitForThreadpoolTimerCallbacks`.
+  - **Transitive `ucrtbase.dll` API-set imports (`29` `API-MS-WIN-CORE-*-L1-*.DLL` DLLs, `143` unique symbols):**
+    - **106 of 143 (74%)** are already exported by Paragon OS's `KERNEL32.DLL`/`NTDLL.DLL` contracts.
+    - **17** are already counted in the 117-symbol `KERNEL32.DLL` gap list above.
+    - Only **20** are genuinely new `KERNEL32`-family symbols: `Beep`, `EnumSystemLocalesW`, `FlsAlloc`, `FlsFree`, `FlsGetValue`, `FlsSetValue`, `FreeLibraryAndExitThread`, `GetConsoleCP`, `GetDiskFreeSpaceW`, `GetNumberOfConsoleInputEvents`, `GetOEMCP`, `HeapQueryInformation`, `IsThreadAFiber`, `IsValidLocale`, `PeekConsoleInputA`, `ReadConsoleInputW`, `ReadConsoleW`, `SetConsoleCtrlHandler`, `SetLocalTime`, `SetStdHandle`.
+  - **Net Closure Summary for Paragon OS M72+:** Adding a single PE-loader API-set redirect (`api-ms-win-core-*` → `KERNEL32.DLL`/`NTDLL.DLL`) collapses all 29 API-set DLLs into `KERNEL32.DLL`, leaving a **true net total of 413 unique OS/Win32 named symbols + 35 ordinals** (down from 766 total named symbols prior to CRT bundling — a **-353 symbol / -46% net reduction**).
+
 ## 0.1 Re-Audit Against Paragon OS `v0.5.4` (`a4e728c`, M69) & App-Local CRT Bundling
 
 - **Audited Release:** `paragon-browser` `v0.1.0-alpha` (`paragon-browser-win64-portable.tar.gz`, 16 AMD64 PE32+ binaries, 5,376 checked import refs)
